@@ -1,0 +1,21 @@
+ #  TIMESTAMP                 TOOL          MS  STATUS  DETAIL
+ 1  2026-12-28T09:12:10.840Z  browser    8,160  ok      fetched https://peps.python.org/pep-0621/ (10916 bytes)
+ 2  2026-12-28T09:12:27.096Z  browser    6,609  ok      fetched https://peps.python.org/pep-0621/ (52365 bytes)
+ 3  2026-12-28T10:44:30.741Z  search     9,120  warn    slow index shard: 9120ms for 5 hits
+ 4  2026-12-28T11:08:51.168Z  browser   18,400  ok      rendered 14 pages for docs crawl (JS hydration)
+ 5  2026-12-28T12:36:28.704Z  browser   30,077  error   TimeoutError: navigation timeout after 30000ms
+ 6  2026-12-28T14:04:06.241Z  browser   10,000  error   TimeoutError: navigation timeout after 10000ms (low budget)
+ 7  2026-12-28T15:56:04.204Z  browser   30,012  error   TimeoutError: navigation timeout after 30000ms
+ 8  2026-12-28T16:49:37.143Z  database  10,004  error   connection reset by peer
+ 9  2026-12-28T18:45:07.039Z  browser    6,518  ok      fetched https://docs.python.org/3/library/json.html (89489 bytes)
+10  2026-12-28T18:45:11.746Z  browser    8,571  ok      fetched https://docs.astral.sh/uv/guides/projects/ (27831 bytes)
+11  2026-12-28T18:45:30.143Z  browser    7,630  ok      fetched https://docs.python.org/3/library/json.html (36691 bytes)
+12  2026-12-28T18:45:39.190Z  browser    5,925  ok      fetched https://httpwg.org/specs/rfc9110.html#field.retry-after (37796 bytes)
+13  2026-12-28T18:45:40.483Z  browser    6,662  ok      fetched https://docs.python.org/3/library/json.html (8329 bytes)
+14  2026-12-28T21:56:10.569Z  browser    6,129  ok      fetched https://docs.python.org/3/library/json.html (22694 bytes)
+15  2026-12-29T01:23:10.459Z  browser    5,576  ok      fetched https://duckdb.org/docs/data/json/overview (61700 bytes)
+16  2026-12-29T01:23:48.098Z  browser    6,823  ok      fetched https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html (20052…
+17  2026-12-29T04:39:55.989Z  browser    5,120  ok      fetched https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html (74344…
+18  2026-12-29T04:40:07.001Z  browser    6,954  ok      fetched https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html (77140…
+
+18 of 244 records matched · 1 file(s) · 0 bad line(s)

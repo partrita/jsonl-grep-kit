@@ -1,0 +1,17 @@
+ #  TIMESTAMP                 TOOL            MS  STATUS  DETAIL
+ 1  2026-12-28T10:05:34.058Z  planner      1,430  error   RateLimitError: 429 Too Many Requests; retry after 18s
+ 2  2026-12-28T10:08:29.310Z  planner      1,180  error   RateLimitError: 429 Too Many Requests; retry after 18s
+ 3  2026-12-28T11:28:19.509Z  python         128  failed  SyntaxError: invalid syntax (line 4)
+ 4  2026-12-28T12:36:28.704Z  browser     30,077  error   TimeoutError: navigation timeout after 30000ms
+ 5  2026-12-28T14:04:06.241Z  browser     10,000  error   TimeoutError: navigation timeout after 10000ms (low budget)
+ 6  2026-12-28T15:02:31.265Z  search         655  error   ToolError: search backend returned 502
+ 7  2026-12-28T15:56:04.204Z  browser     30,012  error   TimeoutError: navigation timeout after 30000ms
+ 8  2026-12-28T16:49:37.143Z  database    10,004  error   connection reset by peer
+ 9  2026-12-28T17:07:08.650Z  planner        990  error   RateLimitError: 429 Too Many Requests; retry after 31s
+10  2026-12-28T17:23:41.740Z  filesystem       7  error   PermissionError: path outside allowed roots: /root/.ssh/id_rsa
+11  2026-12-28T17:38:17.996Z  database       312  error   connection reset by peer
+12  2026-12-28T17:48:02.167Z  database       480  error   ValidationError: column 'score' does not exist
+13  2026-12-28T18:02:38.423Z  browser      2,205  error   ValidationError: url must start with http:// or https://
+14  2026-12-28T18:17:14.679Z  planner      2,760  error   ContextLengthError: prompt is 412k tokens; limit is 200k
+
+14 of 244 records matched · 1 file(s) · 0 bad line(s)

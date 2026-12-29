@@ -1,0 +1,6 @@
+{"ts": "2026-12-29T09:00:00Z", "tool": "search", "latency_ms": 420, "status": "ok", "message": "fine record"}
+{"ts": "2026-12-29T09:00:01Z", "tool": "browser", "elapsed_ms": 1200, "status": "ok", "message": "fine record too"}
+{"ts": "2026-12-29T09:00:02Z", "tool": "python", "duration_ms": 300, "status": "ok", "message": "trailing comma",}
+this is not json at all
+[1, 2, 3]
+{"ts": "2026-12-29T09:00:05Z", "tool_name": "database", "latency_ms": 88, "error": "connection reset by peer"}

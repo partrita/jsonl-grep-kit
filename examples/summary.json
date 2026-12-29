@@ -1,0 +1,232 @@
+{
+  "tool": "jsonl-grep-kit",
+  "version": "0.1.0",
+  "inputs": [
+    "examples/agent_trace.jsonl"
+  ],
+  "records": 244,
+  "bad_lines": 0,
+  "time_range": {
+    "first": "2026-12-28T09:12:01.120Z",
+    "last": "2026-12-29T04:40:21.605Z"
+  },
+  "latency_ms": {
+    "count": 244,
+    "mean": 1603.7,
+    "p50": 773,
+    "p95": 6741,
+    "min": 2.0,
+    "max": 30077.0
+  },
+  "errors": {
+    "count": 14,
+    "rate": 0.0574,
+    "distinct_messages": 11
+  },
+  "statuses": {
+    "ok": 164,
+    "info": 60,
+    "error": 13,
+    "warn": 6,
+    "failed": 1
+  },
+  "tools_total": 6,
+  "tools": [
+    {
+      "name": "planner",
+      "calls": 77,
+      "errors": 4,
+      "error_rate": 0.0519,
+      "latency_ms": {
+        "count": 77,
+        "mean": 1065.1,
+        "p50": 1093,
+        "p95": 2186,
+        "min": 2.0,
+        "max": 2760.0
+      },
+      "tokens": {
+        "total": 91600,
+        "prompt": 77013,
+        "completion": 14587,
+        "records": 61
+      }
+    },
+    {
+      "name": "search",
+      "calls": 46,
+      "errors": 1,
+      "error_rate": 0.0217,
+      "latency_ms": {
+        "count": 46,
+        "mean": 1175.8,
+        "p50": 1004,
+        "p95": 1685,
+        "min": 317.0,
+        "max": 9120.0
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "records": 0
+      }
+    },
+    {
+      "name": "database",
+      "calls": 35,
+      "errors": 3,
+      "error_rate": 0.0857,
+      "latency_ms": {
+        "count": 35,
+        "mean": 608.4,
+        "p50": 319,
+        "p95": 621,
+        "min": 35.0,
+        "max": 10004.0
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "records": 0
+      }
+    },
+    {
+      "name": "browser",
+      "calls": 30,
+      "errors": 4,
+      "error_rate": 0.1333,
+      "latency_ms": {
+        "count": 30,
+        "mean": 7129.3,
+        "p50": 5198,
+        "p95": 29405,
+        "min": 1246.0,
+        "max": 30077.0
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "records": 0
+      }
+    },
+    {
+      "name": "python",
+      "calls": 30,
+      "errors": 1,
+      "error_rate": 0.0333,
+      "latency_ms": {
+        "count": 30,
+        "mean": 639.0,
+        "p50": 562,
+        "p95": 1300,
+        "min": 128.0,
+        "max": 1296.0
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "records": 0
+      }
+    },
+    {
+      "name": "filesystem",
+      "calls": 26,
+      "errors": 1,
+      "error_rate": 0.0385,
+      "latency_ms": {
+        "count": 26,
+        "mean": 33.2,
+        "p50": 20,
+        "p95": 79,
+        "min": 4.0,
+        "max": 80.0
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "records": 0
+      }
+    }
+  ],
+  "slowest_steps": [
+    {
+      "ms": 30077.0,
+      "file": "examples/agent_trace.jsonl",
+      "line": 64,
+      "timestamp": "2026-12-28T12:36:28.704Z",
+      "tool": "browser",
+      "status": "error",
+      "detail": "TimeoutError: navigation timeout after 30000ms"
+    },
+    {
+      "ms": 30012.0,
+      "file": "examples/agent_trace.jsonl",
+      "line": 94,
+      "timestamp": "2026-12-28T15:56:04.204Z",
+      "tool": "browser",
+      "status": "error",
+      "detail": "TimeoutError: navigation timeout after 30000ms"
+    },
+    {
+      "ms": 18400.0,
+      "file": "examples/agent_trace.jsonl",
+      "line": 37,
+      "timestamp": "2026-12-28T11:08:51.168Z",
+      "tool": "browser",
+      "status": "ok",
+      "detail": "rendered 14 pages for docs crawl (JS hydration)"
+    },
+    {
+      "ms": 10004.0,
+      "file": "examples/agent_trace.jsonl",
+      "line": 119,
+      "timestamp": "2026-12-28T16:49:37.143Z",
+      "tool": "database",
+      "status": "error",
+      "detail": "connection reset by peer"
+    },
+    {
+      "ms": 10000.0,
+      "file": "examples/agent_trace.jsonl",
+      "line": 92,
+      "timestamp": "2026-12-28T14:04:06.241Z",
+      "tool": "browser",
+      "status": "error",
+      "detail": "TimeoutError: navigation timeout after 10000ms (low budget)"
+    }
+  ],
+  "top_errors": [
+    {
+      "message": "RateLimitError: 429 Too Many Requests; retry after 18s",
+      "count": 2
+    },
+    {
+      "message": "TimeoutError: navigation timeout after 30000ms",
+      "count": 2
+    },
+    {
+      "message": "connection reset by peer",
+      "count": 2
+    },
+    {
+      "message": "ContextLengthError: prompt is 412k tokens; limit is 200k",
+      "count": 1
+    },
+    {
+      "message": "PermissionError: path outside allowed roots: /root/.ssh/id_rsa",
+      "count": 1
+    }
+  ],
+  "tokens": {
+    "total": 91600,
+    "prompt": 77013,
+    "completion": 14587,
+    "records": 61,
+    "mean_per_record": 1501.6
+  }
+}
