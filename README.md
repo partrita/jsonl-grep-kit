@@ -2,18 +2,18 @@
 
 [![CI](https://github.com/partrita/jsonl-grep-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/partrita/jsonl-grep-kit/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/partrita/jsonl-grep-kit?color=blue)](https://github.com/partrita/jsonl-grep-kit/releases)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](pyproject.toml)
+[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![pure Rust](https://img.shields.io/badge/pure%20Rust-2%20crates-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 **Point it at a multi-gigabyte AI-agent trace. Get the failed tool call, the 30-second step and the 400k-token prompt — in one streaming pass, without loading the file into memory.**
 
-`jsonl-grep-kit` is a zero-dependency Python 3.10+ CLI for JSONL / NDJSON agent traces (LangChain, the OpenAI Agents SDK, Claude Code, or your own loop). It does two things:
+`jsonl-grep-kit` **v0.2.0 — a pure Rust rewrite (single static binary)** — is a CLI for JSONL / NDJSON agent traces (LangChain, the OpenAI Agents SDK, Claude Code, or your own loop). It does two things:
 
 - **`filter`** — print the records where the tool is `browser`, the latency is over 5 s, the record is an error, a nested field matches `usage.total_tokens>=3000`, or the raw line matches a regex. Output as `text`, `jsonl`, `markdown` (GitHub Step Summary) or `json`.
 - **`summary`** — one-pass aggregate over any number of files: record count, time range, latency mean / p50 / p95 / max, per-tool calls / errors / latency / tokens, status histogram, the N slowest steps and the N most frequent error messages.
 
-- **Zero runtime dependencies** — Python 3.10+ standard library only
+- **Zero runtime dependencies** — pure Rust binary (only `regex` + `flate2`/`zlib-rs`, compiled in); no Python, no libc needed
 - **Streaming** — records are parsed one line at a time; `summary` keeps only counters, bounded histograms and a top-N heap
 - **Forgiving about field names** — `latency_ms` / `duration_ms` / `elapsed_ms`, `tool_name` / `tool` / `tool.name` / `function.name`, `level` / `status` / `error`, … (full alias table below)
 - **Offline** — no network, no API keys, nothing leaves your machine
@@ -22,19 +22,27 @@
 
 ## Install
 
-No install needed — run straight from git with [`uvx`](https://docs.astral.sh/uv/):
+**Prebuilt static binary (Linux x86_64, musl — no libc, no Python):** download the
+`jsonl-grep-kit-x86_64-unknown-linux-musl` asset from the
+[v0.2.0 release](https://github.com/partrita/jsonl-grep-kit/releases/tag/v0.2.0), `chmod +x` it and run it:
 
 ```bash
-uvx --from git+https://github.com/partrita/jsonl-grep-kit \
-  jsonl-grep-kit summary trace.jsonl
+curl -LO https://github.com/partrita/jsonl-grep-kit/releases/download/v0.2.0/jsonl-grep-kit-x86_64-unknown-linux-musl
+chmod +x jsonl-grep-kit-x86_64-unknown-linux-musl
+mv jsonl-grep-kit-x86_64-unknown-linux-musl ~/.local/bin/jsonl-grep-kit
+jsonl-grep-kit summary trace.jsonl
 ```
 
-Or install it:
+**Build from source** (Rust 1.80+):
 
 ```bash
-pip install git+https://github.com/partrita/jsonl-grep-kit
-# PyPI release is planned — until then install from git (or clone + pip install -e .)
+cargo build --release                 # native binary at target/release/jsonl-grep-kit
+cargo install --path .                # or install into ~/.cargo/bin
+cargo build --release --target x86_64-unknown-linux-musl   # static binary (rustup target add x86_64-unknown-linux-musl)
 ```
+
+The v0.1.0 Python implementation is still available in git history: `git checkout v0.1.0` (or
+`pip install git+https://github.com/partrita/jsonl-grep-kit@v0.1.0`).
 
 ## Quick start
 
@@ -147,11 +155,11 @@ $ jsonl-grep-kit filter examples/agent_trace.jsonl --where 'error.type~Timeout' 
 
 - The key is a **literal dotted path** into the record: `usage.total_tokens`, `error.message`, `tool.name`, `items.0.id`.
   (Alias resolution applies to `--tool`, `--min-ms`, `--errors` and `summary`, not to `--where` keys.)
-- Values: `true` / `false` / `null` become Python values, `42` / `2.5` become numbers, `"42"` stays a string, anything else is a string.
+- Values: `true` / `false` / `null` become booleans/null, `42` / `2.5` become numbers, `"42"` stays a string, anything else is a string.
 - `=` and `!=` compare numbers numerically (so `3000` matches `"3,000"` and `3000.0`), booleans strictly, strings exactly (or case-insensitively with `-i`).
   If the field holds a list, `=` matches when any element matches.
 - `>` `>=` `<` `<=` compare as numbers (or as strings when both sides are non-numeric strings).
-- `~` is a Python regex `search` against the field (non-strings are JSON-encoded first).
+- `~` is a regular-expression `search` against the field (non-strings are JSON-encoded first). It uses Rust's `regex` crate (RE2-style): the common syntax is supported, but look-around and back-references are not.
 - A clause on a **missing** key never matches — not even `!=`.
 
 ### Formats
@@ -185,7 +193,7 @@ JSON output (first fields shown):
 ```json
 {
   "tool": "jsonl-grep-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "filters": {
     "tools": ["browser"],
     "min_ms": 5000.0,
@@ -302,7 +310,7 @@ jsonl-grep-kit summary · 1 file(s) · 244 records
 ```json
 {
   "tool": "jsonl-grep-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "inputs": ["examples/agent_trace.jsonl"],
   "records": 244,
   "bad_lines": 0,
@@ -386,12 +394,39 @@ With `--skip-bad` the same command prints only the table and exits `0`.
 | `1` | input error: missing/unreadable file, directory without `.jsonl`/`.ndjson` files, non-UTF-8 input, malformed lines (default or `--strict`) |
 | `2` | invalid option: unknown flag, bad `--format` value, invalid regex, invalid `--where` clause, `--limit`/`--top` `< 1`, negative `--min-ms`/`--max-ms`, `--min-ms > --max-ms`, `--skip-bad` + `--strict`, unwritable `--output` |
 
+## Benchmarks — Python v0.1.0 vs Rust v0.2.0
+
+Real measured numbers on a deterministic synthetic 150,000-record agent trace (30.05 MB plain, 3.81 MB gzip;
+7 tools, 40 runs, 6 % errors, 4 % slow steps 5–30 s, mixed field aliases `tool.name`/`tool_name`/`function.name`/`name`,
+`latency_ms`/`duration_ms`/`elapsed_ms`/`metrics.latency_ms`, numeric strings like `"1,234ms"`, token usage on planner calls).
+Warm median of 3 runs on Linux x86_64 (single CPU, includes process start-up). Every Rust run was verified to produce
+**byte-identical output** to the Python v0.1.0 baseline (after normalising only the version string `0.1.0` → `0.2.0`):
+
+| Workload | Python v0.1.0 | Rust v0.2.0 | Speed-up |
+|---|---:|---:|---:|
+| `summary big.jsonl` (text) | 1.982 s | 0.240 s | **8.2×** |
+| `summary big.jsonl --format json` | 1.905 s | 0.244 s | **7.8×** |
+| `summary big.jsonl.gz --format json` (incl. gunzip) | 1.946 s | 0.268 s | **7.3×** |
+| `filter big.jsonl --errors` (text, 14.9k output rows) | 0.664 s | 0.240 s | **2.8×** |
+| `filter big.jsonl --tool browser --min-ms 5000 --format jsonl` | 0.454 s | 0.165 s | **2.8×** |
+| `filter big.jsonl --where 'usage.total_tokens>=3000'` (text) | 0.446 s | 0.192 s | **2.3×** |
+| `filter big.jsonl --max-ms 100 --format json` (10.5 MB output) | 0.796 s | 0.276 s | **2.9×** |
+
+The release binary is 2.15 MB (static musl, stripped) and parses JSON with a built-in pure-Rust parser/serializer
+(no `serde`), so the crate builds with no C toolchain and has only two pure-Rust dependencies: `regex` and
+`flate2` (with the `zlib-rs` gzip backend).
+
 ## Streaming and memory
 
 - `filter` reads one line at a time; `--format jsonl` never buffers a record, and `--limit` closes the file as soon as it is reached.
 - `summary` is a single pass over each file. The only state kept per trace is: counters, a fixed-size top-N heap of the slowest steps, and a **bounded log-linear histogram** per tool (1 ms buckets below 1 s, 16 buckets per doubling above; a few thousand buckets no matter how many records are streamed).
 - Percentiles (`p50`, `p95`) are therefore *approximate* above 1 s (within about ±2 %); `count`, `mean`, `min` and `max` are exact.
-- `.jsonl.gz` / `.ndjson.gz` files are read through `gzip` transparently.
+- `.jsonl.gz` / `.ndjson.gz` files are read through gzip transparently (magic/extension based, pure-Rust `zlib-rs`).
+- **Rust port (v0.2.0)**: CLI flags, output formats (text / jsonl / markdown / json) and exit codes are kept 1:1
+  with the Python v0.1.0 CLI (verified by a 133-case parity harness comparing stdout, output files and exit codes).
+  `--help` text was rewritten for the Rust binary; regex syntax follows Rust's `regex` crate (no look-around /
+  back-references); the JSON parser reports the same `invalid JSON: ... (column N)` messages and column numbers
+  as Python's `json` for common syntax errors.
 
 ## Examples
 
@@ -421,28 +456,31 @@ git add .github/workflows/ci.yml && git commit -m "ci: add workflow" && git push
 
 or in the GitHub web UI: **Add file → Create new file →** `.github/workflows/ci.yml` → paste the contents of `ci/ci.yml`.
 
-It runs on Python 3.10, 3.11, 3.12 and 3.13: `ruff check .`, `pytest`, the bundled demo (regenerating the trace and all reports and
-failing on any diff), and a `python -m build` sdist/wheel job.
+It runs on Rust stable: `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, `cargo test --locked`, a release build,
+the bundled demo (regenerating the trace fixture and all reports and failing on any diff), CLI exit-code smoke tests, and a
+static `x86_64-unknown-linux-musl` build job that uploads the binary as an artifact.
 
 A minimal gate inside an existing workflow:
 
 ```yaml
 - name: Trace summary for the step summary
   run: |
-    pip install git+https://github.com/partrita/jsonl-grep-kit
-    jsonl-grep-kit summary traces/ --format markdown --output trace-summary.md
+    curl -LO https://github.com/partrita/jsonl-grep-kit/releases/download/v0.2.0/jsonl-grep-kit-x86_64-unknown-linux-musl
+    chmod +x jsonl-grep-kit-x86_64-unknown-linux-musl
+    ./jsonl-grep-kit-x86_64-unknown-linux-musl summary traces/ --format markdown --output trace-summary.md
     cat trace-summary.md >> "$GITHUB_STEP_SUMMARY"
-    jsonl-grep-kit filter traces/ --errors --min-ms 5000 --skip-bad --format jsonl --limit 20
+    ./jsonl-grep-kit-x86_64-unknown-linux-musl filter traces/ --errors --min-ms 5000 --skip-bad --format jsonl --limit 20
 ```
 
 ## Development
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-pytest            # 98 tests
-ruff check .
-python -m build   # or: uv build
+cargo test                                    # 95 tests (unit + integration + demo reproducibility)
+cargo clippy --all-targets -- -D warnings
+cargo fmt --all -- --check
+cargo build --release --target x86_64-unknown-linux-musl
+JSONL_GREP_KIT_BIN=target/x86_64-unknown-linux-musl/release/jsonl-grep-kit bash examples/run_demo.sh
+# regenerate examples/ (then `git diff --exit-code -- examples/`)
 ```
 
 ## License

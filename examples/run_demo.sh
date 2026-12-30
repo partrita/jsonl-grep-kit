@@ -6,10 +6,16 @@ cd "$(dirname "$0")/.."
 
 if [ -n "${JSONL_GREP_KIT_BIN:-}" ]; then
   BIN="$JSONL_GREP_KIT_BIN"
-elif command -v jsonl-grep-kit >/dev/null 2>&1; then
-  BIN="jsonl-grep-kit"
+elif [ -x "./target/release/jsonl-grep-kit" ]; then
+  BIN="./target/release/jsonl-grep-kit"
+elif [ -x "./target/x86_64-unknown-linux-musl/release/jsonl-grep-kit" ]; then
+  BIN="./target/x86_64-unknown-linux-musl/release/jsonl-grep-kit"
+elif command -v cargo >/dev/null 2>&1; then
+  cargo build --release --quiet
+  BIN="./target/release/jsonl-grep-kit"
 else
-  BIN="python3 -m jsonl_grep_kit"
+  echo "::error::no jsonl-grep-kit binary found — set JSONL_GREP_KIT_BIN or run 'cargo build --release'" >&2
+  exit 1
 fi
 
 # shellcheck disable=SC2086

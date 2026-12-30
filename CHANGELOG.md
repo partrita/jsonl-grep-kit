@@ -2,6 +2,55 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-30
+
+### Changed
+
+- **Rewritten in pure Rust** — the CLI is now a single statically linked binary (x86_64 Linux musl,
+  2.15 MB, stripped) with no Python runtime, no libc and no C compiler needed. The v0.1.0 Python
+  implementation remains in git history at tag `v0.1.0`.
+- CLI parity preserved 1:1: every flag (`filter`, `summary`, `--tool`, `--min-ms`, `--max-ms`,
+  `--errors`, `--where`, `--grep`, `-i/--ignore-case`, `--limit`, `--top`, `--format`, `--output`,
+  `--skip-bad`, `--strict`, `version`, `--version`), all four filter formats / three summary formats
+  and all exit codes (`0`/`1`/`2`) produce byte-identical output to v0.1.0 (only the embedded version
+  string changed to `0.2.0`).
+- Built-in pure-Rust JSON parser and Python-compatible serializer (`src/json.rs`) replaces
+  `serde_json`/`json`: insertion-order objects, int/float distinction, `sort_keys`-equivalent error
+  serialisation, `indent=2` output, and the same `invalid JSON: ... (column N)` messages and columns
+  for common syntax errors.
+- Only two pure-Rust dependencies: `regex` (grep / `--where ~`) and `flate2` with the `zlib-rs` gzip
+  backend. No `-sys` or proc-macro crates.
+- Crate layout: `Cargo.toml`, `src/lib.rs` + modules (`json`, `records`, `filters`, `stats`, `render`,
+  `cli`, `main`), `tests/` (Rust integration tests replace the pytest suite); obsolete Python
+  packaging (`pyproject.toml`, `src/jsonl_grep_kit/`, pytest tests) removed.
+- `examples/run_demo.sh` now runs the Rust binary (`JSONL_GREP_KIT_BIN` or
+  `target/.../jsonl-grep-kit`); the committed `examples/summary.json` was regenerated for `0.2.0`
+  (text/markdown/errors/slow outputs were already byte-identical).
+- `ci/ci.yml` rewritten for Rust CI: `cargo fmt --check`, `cargo clippy --all-targets -D warnings`,
+  `cargo test --locked`, release build, reproducible fixture check, demo-reproducibility diff, exit-code
+  smoke tests, and a static `x86_64-unknown-linux-musl` build job that uploads the binary as an artifact.
+
+### Added
+
+- **Benchmarks (Python v0.1.0 → Rust v0.2.0, warm median of 3 runs, byte-identical output)** on a
+  deterministic 150,000-record agent trace (30.05 MB plain, 3.81 MB gzip):
+  - `summary` text: **1.982 s → 0.240 s (8.2×)**; JSON: **1.905 s → 0.244 s (7.8×)**
+  - `summary` gzipped JSON incl. gunzip: **1.946 s → 0.268 s (7.3×)**
+  - `filter --errors` text (14.9k matches): **0.664 s → 0.240 s (2.8×)**
+  - `filter --tool browser --min-ms 5000 --format jsonl`: **0.454 s → 0.165 s (2.8×)**
+  - `filter --where 'usage.total_tokens>=3000'` text: **0.446 s → 0.192 s (2.3×)**
+  - `filter --max-ms 100 --format json` (10.5 MB output): **0.796 s → 0.276 s (2.9×)**
+- 95 Rust tests (9 JSON parser/serializer unit tests, 12 field-resolution/record tests, 11 filter
+  predicate tests, 12 histogram/summary tests, 45 CLI tests, 6 bundled-example/demo tests) covering
+  JSON parsing edge cases, field aliases, error detection, `--where` operators, malformed-line modes,
+  directory/gzip/BOM/UTF-8 inputs, all output formats and exit codes.
+- Prebuilt static binary asset attached to the GitHub Release: `jsonl-grep-kit-x86_64-unknown-linux-musl`.
+
+### Removed
+
+- Python packaging and test files (`pyproject.toml`, `src/jsonl_grep_kit/*.py`, pytest tests) —
+  recover them from tag `v0.1.0`.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
@@ -38,4 +87,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - 98 pytest tests (field resolution, filters, histogram/summary, CLI exit codes and formats, committed-example dogfood)
   and a CI workflow template in `ci/ci.yml` (Python 3.10–3.13, ruff, pytest, reproducible fixture, demo diff, build).
 
+[0.2.0]: https://github.com/partrita/jsonl-grep-kit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/partrita/jsonl-grep-kit/releases/tag/v0.1.0
